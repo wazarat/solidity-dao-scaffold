@@ -1,0 +1,9 @@
+# Environment files with sensitive credentials
+.env
+
+# Logs
+logs/
+*.log
+
+# Docker volumes
+volumes/

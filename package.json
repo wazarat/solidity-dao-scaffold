@@ -1,0 +1,40 @@
+{
+  "name": "se-2-foundry",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "packages/nextjs"
+    ]
+  },
+  "scripts": {
+    "chain": "anvil --host 0.0.0.0",
+    "compile": "forge build --root packages/foundry",
+    "build": "forge build --root packages/foundry",
+    "test": "forge test --root packages/foundry",
+    "test:verbose": "forge test --root packages/foundry -vvv",
+    "test:gas": "forge test --root packages/foundry --gas-report",
+    "coverage": "forge coverage --root packages/foundry",
+    "deploy": "forge script packages/foundry/script/Deploy.s.sol --rpc-url http://localhost:8545 --broadcast",
+    "deploy:dry": "forge script packages/foundry/script/Deploy.s.sol --rpc-url http://localhost:8545",
+    "format:sol": "forge fmt --root packages/foundry",
+    "lint:sol": "forge fmt --check --root packages/foundry",
+    "clean": "forge clean --root packages/foundry",
+    "snapshot": "forge snapshot --root packages/foundry",
+    "next:build": "yarn workspace @se-2/nextjs build",
+    "next:check-types": "yarn workspace @se-2/nextjs check-types",
+    "next:format": "yarn workspace @se-2/nextjs format",
+    "next:lint": "yarn workspace @se-2/nextjs lint",
+    "next:serve": "yarn workspace @se-2/nextjs serve",
+    "start": "yarn workspace @se-2/nextjs dev",
+    "format": "yarn format:sol && yarn next:format",
+    "lint": "yarn lint:sol && yarn next:lint",
+    "vercel": "yarn workspace @se-2/nextjs vercel",
+    "vercel:login": "yarn workspace @se-2/nextjs vercel:login",
+    "vercel:yolo": "yarn workspace @se-2/nextjs vercel:yolo"
+  },
+  "packageManager": "yarn@3.2.3",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

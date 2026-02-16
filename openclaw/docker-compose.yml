@@ -1,0 +1,91 @@
+services:
+  openclaw-operator:
+    image: openclaw/openclaw:latest
+    container_name: openclaw-safe-operator
+    restart: unless-stopped
+    
+    environment:
+      # Telegram Bot Configuration
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_ALLOWED_USER_ID=${TELEGRAM_ALLOWED_USER_ID}
+      
+      # Workspace Configuration
+      - WORKSPACE_PATH=/workspace
+      - WORKSPACE_READ_ONLY=false
+      
+      # Safety Constraints
+      - ENABLE_SHELL_EXECUTION=false
+      - ENABLE_FILE_SYSTEM_ACCESS=workspace_only
+      - ENABLE_NETWORK_ACCESS=limited
+      - ENABLE_THIRD_PARTY_SKILLS=false
+      
+      # Agent Configuration
+      - AGENT_MODE=research_and_code
+      - AUTO_DEPLOY_CONTRACTS=false
+      - AUTO_SIGN_TRANSACTIONS=false
+      - REQUIRE_HUMAN_APPROVAL=true
+      
+      # Git Configuration
+      - GIT_DEFAULT_BRANCH=main
+      - GIT_REQUIRE_FEATURE_BRANCHES=true
+      - GIT_AUTO_COMMIT=false
+      - GIT_AUTO_PUSH=false
+      
+      # OpenAI Configuration (if using OpenAI)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      
+      # Anthropic Configuration (if using Claude)
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      
+      # Local LLM Configuration (if using local models)
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4}
+      
+      # ETHSkills Cache
+      - ETHSKILLS_CACHE_PATH=/workspace/ethskills_cache
+      - ETHSKILLS_AUTO_UPDATE=false
+      
+      # Logging
+      - LOG_LEVEL=INFO
+      - LOG_FILE=/workspace/openclaw/logs/operator.log
+    
+    volumes:
+      # Mount ONLY the project workspace
+      - ../:/workspace:rw
+      
+      # Mount agent rules (read-only)
+      - ../AGENT_RULES.md:/config/AGENT_RULES.md:ro
+      - ../SECURITY.md:/config/SECURITY.md:ro
+      - ../SPEC.md:/config/SPEC.md:ro
+      
+      # Logs directory
+      - ./logs:/workspace/openclaw/logs:rw
+    
+    networks:
+      - openclaw-network
+    
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  openclaw-network:
+    driver: bridge
