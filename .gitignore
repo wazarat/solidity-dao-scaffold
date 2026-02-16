@@ -60,6 +60,9 @@ openclaw/logs/
 packages/foundry/.env
 packages/foundry/broadcast/
 
-# Memory files (personal)
+# Memory files (personal - not committed)
 MEMORY.md
 memory/
+
+# Research is committed (useful for project)
+!research/
